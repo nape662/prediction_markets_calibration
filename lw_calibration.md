@@ -1,33 +1,38 @@
 # Are Polymarket and Manifold well calibrated on non-garbage markets?
 
 
-I've seen a couple of articles, including [Manifold's own page(https://manifold.markets/calibration), investigating if prediction markets are calibrated.
+I've seen a couple of articles, including [Manifold's own page](https://manifold.markets/calibration), investigating if prediction markets are calibrated.
 
-By far the biggest problem with that analysis is that, at least on Polymarket, ~95% of markets are crypto, weather forecasts and outright gambling, judged by my regex sieve. The question is: if we delete most of those, how good is the site on actual predictions about the world?
+By far the biggest problem with that analysis is that, at least on Polymarket, ~95% of markets are crypto, weather forecasts and outright gambling (Daily Coinflip and similar), judged by my regex sieve. The question is: if we delete most of those, how good is the site on actual predictions about the world?
 
 Answer: more or less, apart from the fact both platforms noticeably overprice "something happens": details in [the other post\](TODO-link).
 
 Here are the pretty plots:
 
 
-![Both platforms, all filtered markets](plots/all_markets.png)
+![Both platforms, all filtered markets](plots/all_markets_per_option.png)
 
-*\*We sort the markets into price bins (0–10%, 10–20%, …). For each bin, the x-axis shows the mean price of its markets and the y-axis shows the share that resolved YES. The number next to each dot is how many markets are in the bin. Bars are 95% bootstrap intervals.\**
+*We sort the markets into price bins (0–10%, 10–20%, …). For each bin, the x-axis shows the mean price of its markets and the y-axis shows the share that resolved YES. The number next to each dot is how many markets are in the bin. Bars are 95% bootstrap intervals.*
 
-\## Methodology
+## Methodology
 
 The aim was to _mostly_ clean up the data, not achieve perfect filtering.
 
-First, a regex filter removed non-interesting[^-JjLrouxitJBoppTky-1] sports, asset-price and weather markets. Then an LLM answered 25 yes/no questions about the text of each remaining market and one question with a numerical answer (broadly, "how substantive the question is 0-100"[^-JjLrouxitJBoppTky-3]), and we dropped out all markets marked as junk on the basis of those 25 questions. 
-The questions target the biggest kinds of junk Opus 5.5 high found in samples of a few hundred markets that got through the regex. On Manifold the LLM was Jev, on Polymarket it was Haiku 5.5 [^-JjLrouxitJBoppTky-2]. We kept only markets. 
+First, a regex filter removed non-interesting[^-JjLrouxitJBoppTky-1] sports, asset-price and weather markets. Then an LLM answered 25 yes/no questions about the text of each remaining market and one question with a numerical answer (broadly, "how substantive the question is 0-100"[^-JjLrouxitJBoppTky-3]), and we dropped out markets marked as junk on the basis of those 25 questions. 
+The questions target the biggest kinds of junk Opus 5.5 high found in samples of a few hundred markets that got through the regex. On Manifold the LLM was Jev, on Polymarket it was Haiku 5.5 [^-JjLrouxitJBoppTky-2]. 
 
-We also dropped thinly traded moments. On Polymarket, a market counts at a given moment only if $1,000 had already been traded on it. On Manifold, at least 15 different people must have bet on it by then (for a multiple-choice question, on the question as a whole).
+Finally, we removed thinly traded markets. On Polymarket, a market counts towards our stats at a given moment only if $1,000 had already been traded on it. On Manifold, at least 15 different people must have bet on it by then.
 
-Another "junk market" caveat is weighting by events. An "event" is one question with many options split into many yes/no markets. For example, "Who will be the next US president?" becomes one market per candidate. Weighting per market makes the numbers less noisy, weighting per event makes few many-option markets not dominate the analysis. The same holds for Manifold's multiple-choice questions, split into one market per option. Thankfully, both ways of weighting give basically the same result. The plots count every market separately. The numbers with each event weighing one are in the methodology section below.
+Funnily enough, out of 408,863 marets in Becker's Polymarket dataset, only 12,514 survived the filtering to appear in at least one plot of ours.
 
-Finally, series. Some questions repeat with only a number or date changed, such as weekly tweet counts or "ceasefire by June / July / August". These could have needed a rule, such as "count at most N events per series". Turned out, we didn't need one: after our filters, the few remaining long series carried little weight, and capping each series at 5 events barely changed anything.
+There were a few more profylactic measures on top of filtering out the markets: 
+1. The plots only measure time "after creation", never "before resolution", because many questions like "will X happen by Y" resolve earlier in YES case with closer-to-baseline probability, and NO always resolves around date Y with ~0%. There are way more markets "will X happpen by Y" as opposed to "will X NOT happen by Y", so the results come noticeably shifted towards markets being overpriced rather than underpriced. 
+2. Smarter weighting. An "event" is one question with many options split into many yes/no markets. For example, "Who will be the next US president?" becomes one market per candidate. Weighting per market makes the number of markets higher and bootstrap CIs narrower, weighting per event makes few many-option markets not dominate the analysis. Thankfully, both ways of weighting give basically the same result on both platforms. The plots weigh per market.
+3. Filtering out series. Some questions repeat with only a number or date changed, such as weekly tweet counts or "ceasefire by June / July / August". Those questions might be substantive, but might dominate the results. Thankfully, the few remaining long series carried little weight, so capping the weight of each series at 5 events barely changed anything. The plots do not use such a cap to not impose arbitrary constraints.
 
-**Repo:**  [https://github.com/nape662/prediction\_markets\_calibration](https://github.com/nape662/prediction_markets_calibration)
+
+
+**Repo:** (includes also another experiment)  [https://github.com/nape662/prediction\_markets\_calibration](https://github.com/nape662/prediction_markets_calibration)
 
 [^-JjLrouxitJBoppTky-1]: the regex excludes all the markets with the obvious word suspects, but re-includes them if some other word candidates are in. Opus 5.5 with some human review made sure the biggest categories of both interesting and junk markets get correctly labelled. 
 
