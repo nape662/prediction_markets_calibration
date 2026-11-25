@@ -8,7 +8,7 @@ By far the biggest problem with that analysis is that, at least on Polymarket, ~
 **Answer** : more or less, apart from the fact both platforms noticeably overprice "something happens": details in [the other post\](TODO-link). 
 We find little evidence of a consistent favorite–longshot bias on either platform.
 
-Numerically, AUROC is ..., Brier is ... vs base-rate-prediction Brier .... 
+Numerically, one week after opening, AUROC is 0.9136 on Polymarket and 0.8514 on Manifold. On Polymarket, Brier is 0.0904 vs base-rate-prediction Brier 0.1731. On Manifold, Brier is 0.1489 vs base-rate-prediction Brier 0.2205.
 
 Here are the pretty plots:
 
