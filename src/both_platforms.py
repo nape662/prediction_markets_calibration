@@ -1,9 +1,9 @@
 """Polymarket and Manifold on the same axes, for lw_calibration.md. Run in a tmux session (the Manifold loader takes a few minutes).
 
-python src/both_platforms.py -> plots/all_markets.png, plots/no_default_side.png, plots/metrics.csv
+python src/both_platforms.py -> plots/all_markets_per_option.png, plots/no_default_side.png, plots/metrics.csv
 Samples are the main ones of polymarket/calibration.py (closed_by_feb, $1,000 traded before the moment, one-winner events summing to at most 130%)
 and manifold/second_pass_analysis.py (world markets, 15+ bettors by the moment, still open then), pooled with Manifold multiple-choice options
-(manifold_mc/calibration.py: each option a YES/NO forecast, world markets, same gate). Price at a fixed time after trading starts / creation.
+(manifold_mc/calibration.py: each option a YES/NO forecast, world markets, 15+ direct bettors on that option by then). Price at a fixed time after trading starts / creation.
 """
 import importlib.util, sys
 from pathlib import Path
@@ -43,7 +43,8 @@ def load():
 def metrics(g):
     p, y = g.prob.clip(.001, .999), g.y
     base = y.mean()
-    return dict(**summary(g[~g.one_winner]), n_all=len(g), brier=((p - y) ** 2).mean(), brier_base_rate=((base - y) ** 2).mean(),
+    return dict(**summary(g[~g.one_winner]), n_all=len(g), price_all=p.mean(), yes_all=base, gap_all=p.mean() - base,
+                brier=((p - y) ** 2).mean(), brier_base_rate=((base - y) ** 2).mean(),
                 log_loss=-(y * np.log(p) + (1 - y) * np.log(1 - p)).mean(), auroc=roc_auc_score(y, p), balanced_accuracy=balanced_accuracy_score(y, p > .5))
 
 
@@ -75,11 +76,11 @@ def figure(data, keep, name, title):
     axes[0].set_ylabel("Resolved YES (%)")
     fig.suptitle(title, x=.01, ha="left", fontsize=14)
     fig.text(.01, .01, "Resolved YES/NO markets. Junk removed by text rules and LLM labels: sports, asset prices, weather, scheduled statistics, who-says-what, existing facts, unsubstantive questions\n(Manifold also: coin flips, games about the market). Each market counts once per panel; a Manifold multiple-choice question is split into one YES/NO market per option.\n"
-             "Polymarket: last hourly API price at or before the moment, markets closed before Feb 2, 2026, only moments with $1,000+ traded on-chain before them. "
-             "Manifold: probability after the last bet, 15+ distinct bettors by the moment.\n"
+             "Polymarket: last hourly API price at or before the moment, markets closed before Feb 2, 2026, only moments with $1,000+ traded on-chain before them.\n"
+             "Manifold: probability after the last bet, 15+ distinct bettors on the binary market or the specific option by the moment.\n"
              "Dots: markets grouped into 10-point price bins (0-10%, 10-20%, ...), bins under 30 markets dropped, number = markets in the bin. "
              "Bars: 95%, resampling Polymarket events or Manifold creators.", fontsize=8.5, color="#555555")
-    fig.tight_layout(rect=(0, .1, 1, .96))
+    fig.tight_layout(rect=(0, .13, 1, .96))
     fig.savefig(OUT / name, dpi=140)
     plt.close(fig)
 
@@ -90,10 +91,10 @@ def main():
     groups = [("All markets", lambda g: g.prob > -1), ("No default side", lambda g: g.default_side == "NONE")]
     rows = [dict(platform=p, group=name, horizon=h, **metrics(d[(d.horizon == h) & keep(d)]))
             for p, d in data.items() for name, keep in groups for h in HORIZONS]
-    rows += [dict(platform=f"{p}, each {unit} weighs 1", group=name, horizon=h, events=d.w.sum(), **summary(d[~d.one_winner]))  # within a moment, an event's K markets, or a multiple-choice market's K options, weigh 1/K
+    rows += [dict(platform=f"{p}, each {unit} weighs 1", group=name, horizon=h, events=d.w.sum(), events_shift=d.loc[~d.one_winner, "w"].sum(), **summary(d[~d.one_winner]))  # within a moment, an event's K markets, or a multiple-choice market's K options, weigh 1/K
              for (p, unit), w in zip([("Polymarket", "event"), ("Manifold", "market")], weighted.values()) for name, keep in groups for h in HORIZONS for d in [w[(w.horizon == h) & keep(w)]]]
     pd.DataFrame(rows).round(4).to_csv(OUT / "metrics.csv", index=False)
-    figure(data, groups[0][1], "all_markets.png", "All filtered markets: both platforms sit near the diagonal, Manifold below it")
+    figure(data, groups[0][1], "all_markets_per_option.png", "All filtered markets: both platforms sit near the diagonal, Manifold below it")
     figure(data, groups[1][1], "no_default_side.png", "Only markets where nothing happening doesn't decide the answer")
 
 

@@ -1,124 +1,123 @@
 check,by,horizon,n,price,yes,gap,shift,low,high,alpha,beta,beta_low,beta_high,brier,log_loss,brier_change
-world,creator,1d,14703,0.4176,0.3462,0.0714,-0.4493,-0.5646,-0.3485,,,,,,,
-world: deadline passed,creator,1d,9612,0.4051,0.3167,0.0884,-0.5650,-0.7162,-0.4073,,,,,,,
-default NO,creator,1d,9730,0.3803,0.2920,0.0883,-0.5670,-0.6750,-0.4642,,,,,,,
-default NO: deadline passed,creator,1d,7094,0.3698,0.2683,0.1015,-0.6635,-0.8108,-0.5428,,,,,,,
-"line, default NO",creator,1d,9730,,,,,,,-0.5709,0.9652,0.9048,1.0256,,,
-"line, default NO: deadline passed",creator,1d,7094,,,,,,,-0.6668,0.9697,0.8857,1.0538,,,
-"default NO: deadline passed, each question once",creator,1d,7094,0.3684,0.2576,0.1108,-0.7297,-0.8300,-0.6363,,,,,,,
-default NONE,creator,1d,4232,0.4734,0.4088,0.0647,-0.4004,-0.5763,-0.2154,,,,,,,
-default NONE: deadline passed,creator,1d,1881,0.4766,0.3663,0.1103,-0.6946,-0.9960,-0.4244,,,,,,,
-"line, default NONE",creator,1d,4232,,,,,,,-0.4082,1.0508,0.9563,1.1452,,,
-"line, default NONE: deadline passed",creator,1d,1881,,,,,,,-0.7095,1.0479,0.8567,1.2392,,,
-"default NONE: deadline passed, each question once",creator,1d,1881,0.4718,0.3780,0.0938,-0.5387,-0.7588,-0.3177,,,,,,,
-default YES,creator,1d,741,0.5891,0.7004,-0.1113,0.7053,0.1503,0.9857,,,,,,,
-default YES: deadline passed,creator,1d,637,0.5877,0.7096,-0.1219,0.7606,0.1913,1.0030,,,,,,,
-"line, default YES",creator,1d,741,,,,,,,0.7050,0.9986,0.8338,1.1634,,,
-"line, default YES: deadline passed",creator,1d,637,,,,,,,0.7502,0.9437,0.7897,1.0977,,,
-"default YES: deadline passed, each question once",creator,1d,637,0.6810,0.7399,-0.0589,0.4421,0.1924,0.6863,,,,,,,
-recalibrated from 2024: raw,creator,1d,11249,0.4177,0.3580,0.0597,,0.0000,0.0000,,,,,0.1599,0.4833,0.0000
-recalibrated from 2024: one shift,creator,1d,11249,0.3695,0.3580,0.0115,,-0.0061,-0.0012,,,,,0.1561,0.4727,-0.0037
-recalibrated from 2024: one shift per default side,creator,1d,11249,0.3671,0.3580,0.0091,,-0.0080,-0.0029,,,,,0.1544,0.4683,-0.0055
-"recalibrated from 2024: Brier, one shift per default side minus one shift",creator,1d,11249,,,,,-0.0048,-0.0000,,,,,,,-0.0018
-"recalibrated from 2024: shift fitted on markets resolved before 2024, default NO",,1d,1215,,,,-0.3319,,,,,,,,,
-"recalibrated from 2024: shift fitted on markets resolved before 2024, default NONE",,1d,352,,,,-0.3795,,,,,,,,,
-"recalibrated from 2024: shift fitted on markets resolved before 2024, default YES",,1d,115,,,,0.2932,,,,,,,,,
-"recalibrated from 2024, deadline passed: raw",creator,1d,7169,0.4076,0.3323,0.0753,,0.0000,0.0000,,,,,0.1601,0.4842,0.0000
-"recalibrated from 2024, deadline passed: one shift",creator,1d,7169,0.3145,0.3323,-0.0177,,-0.0125,0.0012,,,,,0.1542,0.4676,-0.0059
-"recalibrated from 2024, deadline passed: one shift per default side",creator,1d,7169,0.3185,0.3323,-0.0137,,-0.0152,-0.0036,,,,,0.1511,0.4605,-0.0089
-"recalibrated from 2024, deadline passed: Brier, one shift per default side minus one shift",creator,1d,7169,,,,,-0.0114,0.0019,,,,,,,-0.0031
-"recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default NO",,1d,620,,,,-0.7625,,,,,,,,,
-"recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default NONE",,1d,87,,,,-0.3695,,,,,,,,,
-"recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default YES",,1d,67,,,,0.5051,,,,,,,,,
-world,creator,1w,23110,0.4071,0.3297,0.0774,-0.5140,-0.5854,-0.4433,,,,,,,
-world: deadline passed,creator,1w,15374,0.3989,0.3064,0.0925,-0.6216,-0.7271,-0.5162,,,,,,,
-default NO,creator,1w,15614,0.3711,0.2742,0.0969,-0.6596,-0.7488,-0.5818,,,,,,,
-default NO: deadline passed,creator,1w,11535,0.3680,0.2585,0.1094,-0.7501,-0.8684,-0.6409,,,,,,,
-"line, default NO",creator,1w,15614,,,,,,,-0.6581,1.0195,0.9732,1.0658,,,
-"line, default NO: deadline passed",creator,1w,11535,,,,,,,-0.7471,1.0613,1.0055,1.1172,,,
-"default NO: deadline passed, each question once",creator,1w,11535,0.3577,0.2426,0.1151,-0.7984,-0.8777,-0.7151,,,,,,,
+world,creator,1d,6517,0.4152,0.3423,0.0729,-0.4600,-0.5411,-0.3807,,,,,,,
+world: deadline passed,creator,1d,4504,0.4051,0.3088,0.0962,-0.6155,-0.7065,-0.5278,,,,,,,
+default NO,creator,1d,5082,0.3790,0.2916,0.0874,-0.5639,-0.6620,-0.4627,,,,,,,
+default NO: deadline passed,creator,1d,3750,0.3710,0.2605,0.1105,-0.7248,-0.8230,-0.6323,,,,,,,
+"line, default NO",creator,1d,5082,,,,,,,-0.5737,0.9179,0.8630,0.9728,,,
+"line, default NO: deadline passed",creator,1d,3750,,,,,,,-0.7267,0.9731,0.8981,1.0482,,,
+"default NO: deadline passed, each question once",creator,1d,3750,0.3694,0.2587,0.1106,-0.7275,-0.8238,-0.6367,,,,,,,
+default NONE,creator,1d,1055,0.4842,0.4294,0.0548,-0.3175,-0.5120,-0.1414,,,,,,,
+default NONE: deadline passed,creator,1d,444,0.4802,0.3919,0.0883,-0.4922,-0.7513,-0.2466,,,,,,,
+"line, default NONE",creator,1d,1055,,,,,,,-0.3049,0.8751,0.7331,1.0170,,,
+"line, default NONE: deadline passed",creator,1d,444,,,,,,,-0.4649,0.8193,0.5997,1.0388,,,
+"default NONE: deadline passed, each question once",creator,1d,444,0.4770,0.3931,0.0839,-0.4661,-0.7170,-0.2156,,,,,,,
+default YES,creator,1d,380,0.7081,0.7789,-0.0709,0.5659,0.3115,0.8229,,,,,,,
+default YES: deadline passed,creator,1d,310,0.7093,0.7742,-0.0649,0.5100,0.1948,0.8273,,,,,,,
+"line, default YES",creator,1d,380,,,,,,,0.5374,1.0769,0.8312,1.3226,,,
+"line, default YES: deadline passed",creator,1d,310,,,,,,,0.4918,1.0449,0.7922,1.2977,,,
+"default YES: deadline passed, each question once",creator,1d,310,0.7081,0.7697,-0.0617,0.4823,0.1807,0.7820,,,,,,,
+recalibrated from 2024: raw,creator,1d,3866,0.4097,0.3616,0.0481,,0.0000,0.0000,,,,,0.1607,0.4849,0.0000
+recalibrated from 2024: one shift,creator,1d,3866,0.3672,0.3616,0.0056,,-0.0039,-0.0006,,,,,0.1585,0.4778,-0.0022
+recalibrated from 2024: one shift per default side,creator,1d,3866,0.3661,0.3616,0.0045,,-0.0050,-0.0013,,,,,0.1576,0.4754,-0.0031
+"recalibrated from 2024: Brier, one shift per default side minus one shift",creator,1d,3866,,,,,-0.0015,-0.0002,,,,,,,-0.0009
+"recalibrated from 2024: shift fitted on markets resolved before 2024, default NO",,1d,1114,,,,-0.3177,,,,,,,,,
+"recalibrated from 2024: shift fitted on markets resolved before 2024, default NONE",,1d,189,,,,-0.2498,,,,,,,,,
+"recalibrated from 2024: shift fitted on markets resolved before 2024, default YES",,1d,98,,,,0.2673,,,,,,,,,
+"recalibrated from 2024, deadline passed: raw",creator,1d,2523,0.3995,0.3310,0.0685,,0.0000,0.0000,,,,,0.1542,0.4683,0.0000
+"recalibrated from 2024, deadline passed: one shift",creator,1d,2523,0.3052,0.3310,-0.0257,,-0.0082,0.0006,,,,,0.1502,0.4557,-0.0040
+"recalibrated from 2024, deadline passed: one shift per default side",creator,1d,2523,0.3060,0.3310,-0.0250,,-0.0104,-0.0006,,,,,0.1487,0.4516,-0.0055
+"recalibrated from 2024, deadline passed: Brier, one shift per default side minus one shift",creator,1d,2523,,,,,-0.0034,0.0002,,,,,,,-0.0015
+"recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default NO",,1d,590,,,,-0.7392,,,,,,,,,
+"recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default NONE",,1d,51,,,,-0.3785,,,,,,,,,
+"recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default YES",,1d,52,,,,0.4589,,,,,,,,,
+world,creator,1w,10992,0.4047,0.3281,0.0766,-0.5093,-0.5695,-0.4496,,,,,,,
+world: deadline passed,creator,1w,7786,0.3936,0.2953,0.0983,-0.6646,-0.7425,-0.5934,,,,,,,
+default NO,creator,1w,8445,0.3642,0.2702,0.0939,-0.6428,-0.7236,-0.5696,,,,,,,
+default NO: deadline passed,creator,1w,6427,0.3566,0.2424,0.1141,-0.7945,-0.8800,-0.7134,,,,,,,
+"line, default NO",creator,1w,8445,,,,,,,-0.6438,0.9910,0.9434,1.0385,,,
+"line, default NO: deadline passed",creator,1w,6427,,,,,,,-0.7915,1.0508,0.9932,1.1083,,,
+"default NO: deadline passed, each question once",creator,1w,6427,0.3572,0.2420,0.1152,-0.7992,-0.8881,-0.7119,,,,,,,
 "default NO, created 2022",creator,1w,930,0.3671,0.2323,0.1349,-0.9525,-1.1389,-0.7240,,,,,,,
 "default NO, created 2022: deadline passed",creator,1w,735,0.3578,0.2190,0.1387,-0.9837,-1.2652,-0.7335,,,,,,,
-"default NO, created 2023",creator,1w,3906,0.3725,0.2545,0.1180,-0.8032,-0.9185,-0.6961,,,,,,,
-"default NO, created 2023: deadline passed",creator,1w,3082,0.3671,0.2398,0.1273,-0.8791,-0.9860,-0.7672,,,,,,,
-"default NO, created 2024",creator,1w,6776,0.3623,0.2679,0.0944,-0.6472,-0.8151,-0.5124,,,,,,,
-"default NO, created 2024: deadline passed",creator,1w,4909,0.3648,0.2614,0.1034,-0.7063,-0.8805,-0.5535,,,,,,,
-"default NO, created 2025",creator,1w,2604,0.3795,0.2926,0.0869,-0.5751,-0.7364,-0.4464,,,,,,,
-"default NO, created 2025: deadline passed",creator,1w,1993,0.3652,0.2619,0.1033,-0.7064,-0.8969,-0.5613,,,,,,,
-"default NO, created 2026",creator,1w,1397,0.3966,0.3529,0.0437,-0.3005,-0.5796,-0.0961,,,,,,,
-"default NO, created 2026: deadline passed",creator,1w,815,0.4059,0.3387,0.0673,-0.4545,-1.0794,-0.2553,,,,,,,
-default NONE,creator,1w,6469,0.4599,0.4033,0.0566,-0.3706,-0.5017,-0.2216,,,,,,,
-default NONE: deadline passed,creator,1w,2954,0.4524,0.3697,0.0827,-0.5591,-0.7905,-0.3271,,,,,,,
-"line, default NONE",creator,1w,6469,,,,,,,-0.3831,1.1126,1.0418,1.1834,,,
-"line, default NONE: deadline passed",creator,1w,2954,,,,,,,-0.5777,1.0912,0.9554,1.2270,,,
-"default NONE: deadline passed, each question once",creator,1w,2954,0.4781,0.4128,0.0653,-0.4064,-0.5956,-0.2010,,,,,,,
+"default NO, created 2023",creator,1w,3186,0.3777,0.2643,0.1134,-0.7650,-0.8818,-0.6649,,,,,,,
+"default NO, created 2023: deadline passed",creator,1w,2551,0.3724,0.2454,0.1270,-0.8648,-0.9852,-0.7440,,,,,,,
+"default NO, created 2024",creator,1w,2708,0.3480,0.2722,0.0759,-0.5227,-0.6613,-0.3957,,,,,,,
+"default NO, created 2024: deadline passed",creator,1w,1974,0.3457,0.2472,0.0985,-0.6837,-0.8381,-0.5564,,,,,,,
+"default NO, created 2025",creator,1w,1079,0.3484,0.2780,0.0704,-0.4963,-0.6865,-0.3415,,,,,,,
+"default NO, created 2025: deadline passed",creator,1w,838,0.3246,0.2291,0.0955,-0.7075,-0.8932,-0.5256,,,,,,,
+"default NO, created 2026",creator,1w,541,0.3913,0.3438,0.0475,-0.3083,-0.5386,-0.0656,,,,,,,
+"default NO, created 2026: deadline passed",creator,1w,328,0.3768,0.2744,0.1024,-0.7083,-1.0344,-0.4553,,,,,,,
+default NONE,creator,1w,1931,0.4885,0.4423,0.0463,-0.2897,-0.4221,-0.1566,,,,,,,
+default NONE: deadline passed,creator,1w,848,0.4880,0.4127,0.0753,-0.4762,-0.7771,-0.2188,,,,,,,
+"line, default NONE",creator,1w,1931,,,,,,,-0.2831,0.9525,0.8516,1.0534,,,
+"line, default NONE: deadline passed",creator,1w,848,,,,,,,-0.4399,0.8482,0.6977,0.9986,,,
+"default NONE: deadline passed, each question once",creator,1w,848,0.4892,0.4268,0.0624,-0.3842,-0.5988,-0.1628,,,,,,,
 "default NONE, created 2022",creator,1w,163,0.5043,0.4724,0.0319,-0.1849,-0.5387,0.1551,,,,,,,
 "default NONE, created 2022: deadline passed",creator,1w,66,0.4611,0.4091,0.0520,-0.3101,-0.9733,0.2965,,,,,,,
-"default NONE, created 2023",creator,1w,1027,0.4563,0.4021,0.0542,-0.3583,-0.5605,-0.1381,,,,,,,
-"default NONE, created 2023: deadline passed",creator,1w,558,0.4471,0.3674,0.0797,-0.5636,-0.8112,-0.2622,,,,,,,
-"default NONE, created 2024",creator,1w,4253,0.4579,0.3978,0.0600,-0.3911,-0.5715,-0.1952,,,,,,,
-"default NONE, created 2024: deadline passed",creator,1w,1892,0.4450,0.3510,0.0940,-0.6377,-1.0208,-0.2949,,,,,,,
-"default NONE, created 2025",creator,1w,695,0.4602,0.3928,0.0673,-0.4323,-0.6891,-0.2283,,,,,,,
-"default NONE, created 2025: deadline passed",creator,1w,305,0.4799,0.4426,0.0373,-0.2268,-0.5394,0.0773,,,,,,,
-"default NONE, created 2026",creator,1w,331,0.4756,0.4653,0.0103,-0.0783,-0.4263,0.2865,,,,,,,
-"default NONE, created 2026: deadline passed",creator,1w,133,0.5128,0.4586,0.0542,-0.4160,-0.8828,0.2133,,,,,,,
-default YES,creator,1w,1027,0.6209,0.7098,-0.0889,0.6008,0.2961,0.8039,,,,,,,
-default YES: deadline passed,creator,1w,885,0.6233,0.7186,-0.0954,0.6409,0.2704,0.8525,,,,,,,
-"line, default YES",creator,1w,1027,,,,,,,0.6005,1.1985,1.0503,1.3467,,,
-"line, default YES: deadline passed",creator,1w,885,,,,,,,0.6447,1.1904,1.0218,1.3591,,,
-"default YES: deadline passed, each question once",creator,1w,885,0.6830,0.7460,-0.0630,0.4583,0.2573,0.6872,,,,,,,
+"default NONE, created 2023",creator,1w,515,0.4718,0.4369,0.0349,-0.2099,-0.3977,0.0016,,,,,,,
+"default NONE, created 2023: deadline passed",creator,1w,252,0.4719,0.3929,0.0791,-0.4811,-0.8231,-0.1935,,,,,,,
+"default NONE, created 2024",creator,1w,940,0.4827,0.4234,0.0593,-0.3774,-0.6382,-0.1426,,,,,,,
+"default NONE, created 2024: deadline passed",creator,1w,411,0.4792,0.3771,0.1021,-0.6591,-1.1855,-0.1726,,,,,,,
+"default NONE, created 2025",creator,1w,191,0.4959,0.4398,0.0561,-0.3578,-0.8162,0.0638,,,,,,,
+"default NONE, created 2025: deadline passed",creator,1w,80,0.5468,0.5625,-0.0157,0.1031,-0.4747,0.7111,,,,,,,
+"default NONE, created 2026",creator,1w,122,0.5721,0.5738,-0.0017,0.0114,-0.4818,0.5546,,,,,,,
+"default NONE, created 2026: deadline passed",creator,1w,39,0.6090,0.6154,-0.0064,0.0475,-1.3738,1.3461,,,,,,,
+default YES,creator,1w,616,0.6975,0.7630,-0.0655,0.4994,0.2872,0.6969,,,,,,,
+default YES: deadline passed,creator,1w,511,0.7021,0.7652,-0.0631,0.4817,0.2840,0.7326,,,,,,,
+"line, default YES",creator,1w,616,,,,,,,0.4071,1.1900,1.0113,1.3688,,,
+"line, default YES: deadline passed",creator,1w,511,,,,,,,0.3866,1.1875,1.0002,1.3748,,,
+"default YES: deadline passed, each question once",creator,1w,511,0.6947,0.7542,-0.0595,0.4348,0.2460,0.6861,,,,,,,
 "default YES, created 2022",creator,1w,73,0.6845,0.8082,-0.1237,1.0626,0.3048,1.9158,,,,,,,
 "default YES, created 2022: deadline passed",creator,1w,61,0.6915,0.7869,-0.0954,0.8327,0.1063,1.8643,,,,,,,
-"default YES, created 2023",creator,1w,273,0.6996,0.7656,-0.0660,0.4880,0.1774,0.8172,,,,,,,
-"default YES, created 2023: deadline passed",creator,1w,237,0.7010,0.7679,-0.0670,0.5029,0.1743,0.8712,,,,,,,
-"default YES, created 2024",creator,1w,528,0.5502,0.6477,-0.0975,0.5863,-0.0330,0.8589,,,,,,,
-"default YES, created 2024: deadline passed",creator,1w,462,0.5512,0.6537,-0.1024,0.5991,-0.1902,0.8694,,,,,,,
-"default YES, created 2025",creator,1w,91,0.6605,0.7143,-0.0537,0.4216,-0.0760,0.9706,,,,,,,
-"default YES, created 2025: deadline passed",creator,1w,72,0.6772,0.7778,-0.1005,0.8289,0.3135,1.7893,,,,,,,
-"default YES, created 2026",creator,1w,62,0.7445,0.8710,-0.1265,1.2110,-0.2655,2.6087,,,,,,,
-"default YES, created 2026: deadline passed",creator,1w,53,0.7516,0.9057,-0.1541,1.7191,0.0809,3.7429,,,,,,,
-recalibrated from 2024: raw,creator,1w,16737,0.4074,0.3376,0.0698,,0.0000,0.0000,,,,,0.1455,0.4482,0.0000
-recalibrated from 2024: one shift,creator,1w,16737,0.3728,0.3376,0.0352,,-0.0057,-0.0029,,,,,0.1412,0.4364,-0.0043
-recalibrated from 2024: one shift per default side,creator,1w,16737,0.3736,0.3376,0.0360,,-0.0071,-0.0042,,,,,0.1398,0.4331,-0.0057
-"recalibrated from 2024: Brier, one shift per default side minus one shift",creator,1w,16737,,,,,-0.0030,-0.0004,,,,,,,-0.0014
-"recalibrated from 2024: shift fitted on markets resolved before 2024, default NO",,1w,2180,,,,-0.2825,,,,,,,,,
-"recalibrated from 2024: shift fitted on markets resolved before 2024, default NONE",,1w,533,,,,-0.1788,,,,,,,,,
-"recalibrated from 2024: shift fitted on markets resolved before 2024, default YES",,1w,174,,,,0.3933,,,,,,,,,
-"recalibrated from 2024, deadline passed: raw",creator,1w,10634,0.3996,0.3147,0.0848,,0.0000,0.0000,,,,,0.1444,0.4446,0.0000
-"recalibrated from 2024, deadline passed: one shift",creator,1w,10634,0.3143,0.3147,-0.0005,,-0.0134,-0.0034,,,,,0.1360,0.4210,-0.0083
-"recalibrated from 2024, deadline passed: one shift per default side",creator,1w,10634,0.3233,0.3147,0.0085,,-0.0148,-0.0061,,,,,0.1343,0.4167,-0.0101
-"recalibrated from 2024, deadline passed: Brier, one shift per default side minus one shift",creator,1w,10634,,,,,-0.0068,0.0016,,,,,,,-0.0019
-"recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default NO",,1w,1180,,,,-0.7341,,,,,,,,,
-"recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default NONE",,1w,120,,,,-0.1399,,,,,,,,,
-"recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default YES",,1w,112,,,,0.6791,,,,,,,,,
-world,creator,1m,23550,0.3795,0.3024,0.0771,-0.5545,-0.6530,-0.4278,,,,,,,
-world: deadline passed,creator,1m,16153,0.3630,0.2671,0.0959,-0.7118,-0.8188,-0.6072,,,,,,,
-default NO,creator,1m,15760,0.3326,0.2287,0.1038,-0.7836,-0.8715,-0.7012,,,,,,,
-default NO: deadline passed,creator,1m,12013,0.3240,0.2072,0.1168,-0.9043,-1.0145,-0.7969,,,,,,,
-"line, default NO",creator,1m,15760,,,,,,,-0.7795,1.0392,0.9870,1.0914,,,
-"line, default NO: deadline passed",creator,1m,12013,,,,,,,-0.9010,1.0427,0.9774,1.1081,,,
-"default NO: deadline passed, each question once",creator,1m,12013,0.3228,0.2019,0.1208,-0.9300,-1.0033,-0.8659,,,,,,,
-default NONE,creator,1m,6602,0.4487,0.3970,0.0517,-0.3607,-0.4910,-0.2033,,,,,,,
-default NONE: deadline passed,creator,1m,3209,0.4254,0.3524,0.0729,-0.5275,-0.7637,-0.3108,,,,,,,
-"line, default NONE",creator,1m,6602,,,,,,,-0.3739,1.1215,1.0382,1.2047,,,
-"line, default NONE: deadline passed",creator,1m,3209,,,,,,,-0.5510,1.1469,0.9959,1.2980,,,
-"default NONE: deadline passed, each question once",creator,1m,3209,0.4624,0.3918,0.0706,-0.4520,-0.6146,-0.2755,,,,,,,
-default YES,creator,1m,1188,0.6177,0.7542,-0.1365,0.9739,0.3551,1.3264,,,,,,,
-default YES: deadline passed,creator,1m,931,0.6511,0.7454,-0.0944,0.6895,0.3646,0.8722,,,,,,,
-"line, default YES",creator,1m,1188,,,,,,,0.9880,1.0530,0.9184,1.1877,,,
-"line, default YES: deadline passed",creator,1m,931,,,,,,,0.6935,1.2221,1.0481,1.3961,,,
-"default YES: deadline passed, each question once",creator,1m,931,0.7098,0.7819,-0.0721,0.5736,0.3780,0.7974,,,,,,,
-recalibrated from 2024: raw,creator,1m,16023,0.3813,0.3141,0.0672,,0.0000,0.0000,,,,,0.1341,0.4166,0.0000
-recalibrated from 2024: one shift,creator,1m,16023,0.3543,0.3141,0.0402,,-0.0049,-0.0017,,,,,0.1306,0.4065,-0.0035
-recalibrated from 2024: one shift per default side,creator,1m,16023,0.3527,0.3141,0.0386,,-0.0057,-0.0030,,,,,0.1296,0.4039,-0.0045
-"recalibrated from 2024: Brier, one shift per default side minus one shift",creator,1m,16023,,,,,-0.0026,-0.0001,,,,,,,-0.0010
-"recalibrated from 2024: shift fitted on markets resolved before 2024, default NO",,1m,1834,,,,-0.1916,,,,,,,,,
-"recalibrated from 2024: shift fitted on markets resolved before 2024, default NONE",,1m,501,,,,-0.2590,,,,,,,,,
-"recalibrated from 2024: shift fitted on markets resolved before 2024, default YES",,1m,179,,,,0.0467,,,,,,,,,
-"recalibrated from 2024, deadline passed: raw",creator,1m,10314,0.3620,0.2755,0.0865,,0.0000,0.0000,,,,,0.1294,0.4047,0.0000
-"recalibrated from 2024, deadline passed: one shift",creator,1m,10314,0.2653,0.2755,-0.0102,,-0.0146,-0.0016,,,,,0.1209,0.3780,-0.0085
-"recalibrated from 2024, deadline passed: one shift per default side",creator,1m,10314,0.2745,0.2755,-0.0011,,-0.0161,-0.0045,,,,,0.1186,0.3726,-0.0107
-"recalibrated from 2024, deadline passed: Brier, one shift per default side minus one shift",creator,1m,10314,,,,,-0.0065,0.0017,,,,,,,-0.0022
-"recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default NO",,1m,921,,,,-0.9994,,,,,,,,,
-"recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default NONE",,1m,93,,,,-0.0474,,,,,,,,,
+"default YES, created 2023",creator,1w,221,0.6986,0.7647,-0.0661,0.4759,0.1334,0.8834,,,,,,,
+"default YES, created 2023: deadline passed",creator,1w,190,0.7019,0.7632,-0.0613,0.4427,0.0475,0.8925,,,,,,,
+"default YES, created 2024",creator,1w,235,0.7035,0.7489,-0.0455,0.3530,0.0214,0.6718,,,,,,,
+"default YES, created 2024: deadline passed",creator,1w,194,0.7109,0.7526,-0.0417,0.3191,-0.0120,0.6853,,,,,,,
+"default YES, created 2025",creator,1w,57,0.6542,0.7018,-0.0476,0.3540,-0.3349,1.1936,,,,,,,
+"default YES, created 2025: deadline passed",creator,1w,43,0.6460,0.7209,-0.0749,0.5426,-0.1577,1.4987,,,,,,,
+"default YES, created 2026",creator,1w,30,0.7566,0.8667,-0.1101,1.0143,-0.2857,2.8869,,,,,,,
+recalibrated from 2024: raw,creator,1w,5903,0.4021,0.3417,0.0604,,0.0000,0.0000,,,,,0.1474,0.4503,0.0000
+recalibrated from 2024: one shift,creator,1w,5903,0.3718,0.3417,0.0301,,-0.0043,-0.0023,,,,,0.1441,0.4413,-0.0033
+recalibrated from 2024: one shift per default side,creator,1w,5903,0.3733,0.3417,0.0316,,-0.0051,-0.0029,,,,,0.1434,0.4392,-0.0040
+"recalibrated from 2024: Brier, one shift per default side minus one shift",creator,1w,5903,,,,,-0.0014,-0.0000,,,,,,,-0.0007
+"recalibrated from 2024: shift fitted on markets resolved before 2024, default NO",,1w,2069,,,,-0.2702,,,,,,,,,
+"recalibrated from 2024: shift fitted on markets resolved before 2024, default NONE",,1w,390,,,,-0.0526,,,,,,,,,
+"recalibrated from 2024: shift fitted on markets resolved before 2024, default YES",,1w,157,,,,0.3560,,,,,,,,,
+"recalibrated from 2024, deadline passed: raw",creator,1w,3930,0.3882,0.3033,0.0849,,0.0000,0.0000,,,,,0.1408,0.4331,0.0000
+"recalibrated from 2024, deadline passed: one shift",creator,1w,3930,0.3047,0.3033,0.0014,,-0.0117,-0.0047,,,,,0.1325,0.4088,-0.0083
+"recalibrated from 2024, deadline passed: one shift per default side",creator,1w,3930,0.3104,0.3033,0.0071,,-0.0128,-0.0058,,,,,0.1315,0.4058,-0.0093
+"recalibrated from 2024, deadline passed: Brier, one shift per default side minus one shift",creator,1w,3930,,,,,-0.0033,0.0014,,,,,,,-0.0010
+"recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default NO",,1w,1148,,,,-0.7297,,,,,,,,,
+"recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default NONE",,1w,105,,,,-0.0472,,,,,,,,,
+"recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default YES",,1w,95,,,,0.6546,,,,,,,,,
+world,creator,1m,11513,0.3773,0.3014,0.0759,-0.5459,-0.6069,-0.4772,,,,,,,
+world: deadline passed,creator,1m,8432,0.3623,0.2657,0.0967,-0.7156,-0.8038,-0.6238,,,,,,,
+default NO,creator,1m,8832,0.3272,0.2327,0.0945,-0.7138,-0.7927,-0.6365,,,,,,,
+default NO: deadline passed,creator,1m,6922,0.3177,0.2025,0.1152,-0.8982,-0.9827,-0.8247,,,,,,,
+"line, default NO",creator,1m,8832,,,,,,,-0.7138,0.9996,0.9512,1.0480,,,
+"line, default NO: deadline passed",creator,1m,6922,,,,,,,-0.8964,1.0197,0.9602,1.0792,,,
+"default NO: deadline passed, each question once",creator,1m,6922,0.3217,0.2007,0.1210,-0.9322,-1.0147,-0.8588,,,,,,,
+default NONE,creator,1m,1989,0.4830,0.4309,0.0522,-0.3401,-0.4794,-0.2086,,,,,,,
+default NONE: deadline passed,creator,1m,927,0.4733,0.3937,0.0796,-0.5286,-0.8321,-0.2521,,,,,,,
+"line, default NONE",creator,1m,1989,,,,,,,-0.3244,0.9091,0.8030,1.0153,,,
+"line, default NONE: deadline passed",creator,1m,927,,,,,,,-0.4946,0.8732,0.6950,1.0515,,,
+"default NONE: deadline passed, each question once",creator,1m,927,0.4754,0.4003,0.0751,-0.4762,-0.6705,-0.2664,,,,,,,
+default YES,creator,1m,692,0.7135,0.8064,-0.0928,0.7633,0.4318,1.1829,,,,,,,
+default YES: deadline passed,creator,1m,583,0.7152,0.8113,-0.0961,0.7842,0.4234,1.3669,,,,,,,
+"line, default YES",creator,1m,692,,,,,,,0.7249,1.1165,0.8731,1.3600,,,
+"line, default YES: deadline passed",creator,1m,583,,,,,,,0.7627,1.0649,0.8116,1.3182,,,
+"default YES: deadline passed, each question once",creator,1m,583,0.7209,0.7922,-0.0714,0.5705,0.3602,0.8552,,,,,,,
+recalibrated from 2024: raw,creator,1m,5674,0.3767,0.3222,0.0546,,0.0000,0.0000,,,,,0.1392,0.4272,0.0000
+recalibrated from 2024: one shift,creator,1m,5674,0.3506,0.3222,0.0284,,-0.0037,-0.0016,,,,,0.1365,0.4195,-0.0027
+recalibrated from 2024: one shift per default side,creator,1m,5674,0.3501,0.3222,0.0280,,-0.0046,-0.0027,,,,,0.1356,0.4171,-0.0036
+"recalibrated from 2024: Brier, one shift per default side minus one shift",creator,1m,5674,,,,,-0.0019,-0.0004,,,,,,,-0.0009
+"recalibrated from 2024: shift fitted on markets resolved before 2024, default NO",,1m,1815,,,,-0.2086,,,,,,,,,
+"recalibrated from 2024: shift fitted on markets resolved before 2024, default NONE",,1m,328,,,,-0.1970,,,,,,,,,
+"recalibrated from 2024: shift fitted on markets resolved before 2024, default YES",,1m,173,,,,0.0631,,,,,,,,,
+"recalibrated from 2024, deadline passed: raw",creator,1m,3842,0.3565,0.2769,0.0796,,0.0000,0.0000,,,,,0.1333,0.4121,0.0000
+"recalibrated from 2024, deadline passed: one shift",creator,1m,3842,0.2621,0.2769,-0.0148,,-0.0132,-0.0021,,,,,0.1255,0.3895,-0.0078
+"recalibrated from 2024, deadline passed: one shift per default side",creator,1m,3842,0.2645,0.2769,-0.0125,,-0.0158,-0.0060,,,,,0.1224,0.3833,-0.0108
+"recalibrated from 2024, deadline passed: Brier, one shift per default side minus one shift",creator,1m,3842,,,,,-0.0101,0.0021,,,,,,,-0.0030
+"recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default NO",,1m,920,,,,-1.0006,,,,,,,,,
+"recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default NONE",,1m,83,,,,-0.0013,,,,,,,,,
 "recalibrated from 2024, deadline passed: shift fitted on markets resolved before 2024, default YES",,1m,99,,,,0.5154,,,,,,,,,

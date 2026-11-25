@@ -3,7 +3,7 @@
 python manifold_mc/calibration.py -> manifold_mc/plots/*.png, bins.csv, metrics.csv
 Inputs: data/manifold_mc/snapshots.parquet (manifold_mc/snapshots.py), manifold_mc/labels.jsonl (manifold_mc/labeling.py).
 Main sample, as for binary markets (manifold/plots/calibration_*_15_bettors_by_then): price a fixed time after the market opened,
-15+ bettors in the market by then, market still open and option still unresolved then. Groups (world, traded elsewhere, ...) come from the
+15+ distinct bettors on the option itself by then, market still open and option still unresolved then. Groups (world, traded elsewhere, ...) come from the
 Haiku labels with the binary rule (src/labeling_pilot.py group); binary groups mostly come from Jev instead.
 Two weightings: every option counts 1, or every option 1/K, K = the market's options in that sample, so each market counts once.
 Bars: 95%, resampling whole markets (options of one market share an outcome); metrics.csv also resamples creators.
@@ -55,7 +55,7 @@ def frame():
 
 
 def main_sample(d):
-    s = d[(d.anchor == "after_creation") & (d.bettors >= 15) & d.horizon.isin(HORIZONS) & (d.t < d.closeTime)].copy()  # market still open, as for binary markets
+    s = d[(d.anchor == "after_creation") & (d.opt_bettors >= 15) & d.horizon.isin(HORIZONS) & (d.t < d.closeTime)].copy()  # direct traders on this option, including for one-winner questions
     s["w"] = 1 / s.groupby(["id", "horizon"]).id.transform("size")
     return s
 
@@ -136,7 +136,7 @@ def plot(bins, split, name, title, note, binary=False):
     axes[0].legend(frameon=False, fontsize=9, loc="upper left")
     fig.suptitle(title, x=.01, ha="left", fontsize=14)
     fig.text(.01, .01, "Source: Manifold API. Resolved multiple-choice markets with 15+ bettors and 1,000+ mana in all; each option is a YES/NO forecast, 'Other' and options resolved N/A or split are left out.\n"
-             "Price: the option's price after the last bet that moved it, at the moment; the market needs 15+ bettors by then and the option must exist and be unresolved then.\n"
+             "Price: the option's price after the last bet that moved it, at the moment; the option itself needs 15+ distinct bettors by then and must exist and be unresolved then.\n"
              "Bins as for binary markets, bins with under 30 markets dropped; numbers = options/markets in the bin. Bars: 95%, resampling whole markets. World: Haiku labels, binary group rule.\n" + note,
              fontsize=8.5, color="#555555")
     fig.tight_layout(rect=(0, .13, 1, .95))

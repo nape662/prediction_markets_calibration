@@ -2,7 +2,7 @@
 
 python src/pooled_bias.py -> manifold/plots/pooled/metrics.csv, bins.csv (same layout as manifold/plots/second_pass/; src/bias_plots.py draws them)
 Binary: the manifold/second_pass_analysis.py sample (15+ bettors by the moment, still open). Options: the manifold_mc/calibration.py main sample
-(same gate, option unresolved), with Haiku's per-option default side and stated deadline. "Deadline passed": the stated deadline is 30+ days
+(15+ direct bettors on the option by the moment, option unresolved), with Haiku's per-option default side and stated deadline. "Deadline passed": the stated deadline is 30+ days
 before the fetch (binary 2026-10-30, multiple-choice 2026-11-14). The plots (series "default X: deadline passed") keep only those markets.
 """
 import importlib.util, sys
