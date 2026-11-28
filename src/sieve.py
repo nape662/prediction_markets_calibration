@@ -1,6 +1,7 @@
-"""Deterministic first-pass labels ("sieve") for Polymarket and Manifold markets.
+"""Deterministic first-pass labels ("sieve") for Polymarket, Manifold and Kalshi markets.
 
 python src/sieve.py -> data/categories/{polymarket,manifold}.parquet and a printed funnel.
+python src/sieve.py kalshi -> data/categories/kalshi.parquet (Becker's resolved $500+ markets, kalshi/fetch.py candidates and series).
 
 Rules use only question text, event title, tags/topics and series metadata; never prices or outcomes.
 Rules run in order; a market gets the first rule that matches. rule = null means "for the LLM".
@@ -13,7 +14,7 @@ import pandas as pd, pyarrow as pa, pyarrow.compute as pc
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 FUNCTION = {"random": "random", "meta": "meta", "personal": "personal", "asset_price": "mirror", "sports": "mirror",
-            "central_bank": "mirror", "weather": "stat", "stat": "stat", "mentions": "world"}
+            "central_bank": "mirror", "weather": "stat", "stat": "stat", "mentions": "world", "parlay": "mirror", "release": "stat"}
 
 ASSET = (r"\b(bitcoin|btc|ethereum|eth|ether|solana|sol|xrp|ripple|dogecoin|bnb|cardano|hyperliquid|hype|sui|pepe|shib|avax|chainlink"
          r"|litecoin|ltc|polygon|matic|toncoin|trx|polkadot|aptos|fartcoin|wif|bonk|usdc|usdt|tether|s&p ?500|s&p|spx|nasdaq|ndx|dow jones|dow"
@@ -142,6 +143,62 @@ def load_manifold():
     return d
 
 
+# Kalshi. Becker has no tags or descriptions, so whole series go by Kalshi's category (kalshi/fetch.py series) and by their ticker, the rest by
+# the text rules on title + option + event title. Only kinds that the Polymarket junk rule drops anyway are removed here (KALSHI_REMOVE):
+# prices, sports results, weather measurements, central-bank rates, scheduled releases, who-says-what, parlays. Approval ratings, charts,
+# TSA counts, awards and the like go to the LLM, as on Polymarket. Series from before 2024 have no category in the API, hence the ticker rules.
+KALSHI_REMOVE = {"parlay", "asset_price", "sports", "weather", "central_bank", "release", "mentions"}
+KALSHI_SERIES = [  # (rule, regex on the series ticker without its KX prefix, exceptions); case-sensitive
+    ("parlay", r"^MVE", None),
+    ("weather", r"^(HIGH|LOW|TEMP|RAIN|SNOW|TORNADO|HURC|TROPSTORM|ARCTICICE|HMONTH|GTEMP|NEXTHURDATE|NEXTCAT5HURDATE|HURPATH)", r"MOV"),  # HIGHMOV*: election margins
+    ("central_bank", r"^(FED|FEDDECISION|RATECUT\w*|RATEHIKE|FEDHIKE|FEDCUT|FEDRATE\w*|ECB|BOE|BOJDECISION|RBADECISION|CBDECISION\w*|FOMC)$", None),
+    ("release", r"^(CPI|ACPI|LCPI|PCE|U3|GDP|PAYROLLS|PROLLS|JOBLESS|ADP|PPI|ISM|JOLTS|HOMEUS|MANHEIM)", r"DELAY"),  # CPIDELAY: will the data come out
+    ("asset_price", r"^(INX|NASDAQ100|USDJPY|EURUSD|GBPUSD|USDCAD|USDARS|GBP|EURO|EUROIMF|JPY|WTI|TNOTE|OIL|NGAS|BRENT|GOLD|SILVER|COPPER|DOW|VIX"
+                    r"|BTC|ETH|DOGE|XRP|SHIBA|SOL|ADA|BNB|LTC|AVAX|LINK|DOT|BCH|SUI|HYPE|PEPE)(D|U|W|M|Y|H|Z|B|E|DU|ATH|RANGE|MAX\w*|MIN\w*)?$", None),
+    ("mentions", r"MENTION|^TRUMPSAY|SAYMONTH|^DJT[A-Z]*(CONF|HANNITY|SESSION|CPAC|WOMENS|REP|MEX|NATO)", None),
+    ("sports", r"(GAME|GAMES|SPREAD|TOTAL|MATCH|MAP|FIGHT|SINGLEGAME|RACE|RACEPODIUM|ANYTD|FIRSTTD|2TD|RECYDS|RSHYDS|PASSYDS|FIRSTGOAL)$"
+               r"|^(NBA|WNBA|NHL|MLB|NFL)(SERIES|SERIESEXACT|PTS|REB|AST|3PT|REC)$", None),
+]
+KALSHI_CATEGORY = {"Crypto": "asset_price", "Financials": "asset_price", "Sports": "sports", "Climate and Weather": "weather", "Mentions": "mentions"}
+KALSHI_WEATHER = (r"\bhigh temp|\blow temp|temperature|\brain\b|\bsnow|tornado|hurricane|tropical storm|named storms|°|inches of|heat index|sea ice"
+                  r"|precipitation|wind speed")
+KALSHI_PRICE = r"\bprice\b|\bopen price|exchange rate|\byield\b|\bclose (above|below|between)|\bbe (above|below|between) [\d$]"
+KALSHI_SAY = r"^what will .{1,80} say\b|^will .{1,60} say .{1,80}\b(at|during|on|in|before)\b"  # Kalshi's mention markets, without quotes
+
+
+def load_kalshi():
+    import duckdb
+    root = DATA / "kalshi"
+    d = duckdb.connect().execute(f"""select m.ticker id, m.event_ticker, split_part(m.event_ticker, '-', 1) series, m.title question, m.yes_sub_title option
+        from '{DATA}/becker/data/kalshi/markets/*.parquet' m join '{root}/trade_totals.parquet' t using (ticker) where m.result in ('yes', 'no') and t.dollars >= 500""").df()
+    cats = pd.read_json(root / "api/series.jsonl", lines=True)
+    cats = cats[cats.series.notna()].drop_duplicates("series", keep="last").set_index("series")
+    d["category"] = d.series.map(cats.category)
+    d["event_title"] = d.series.map(cats.example)  # one event's title per series, for context only; the market title usually holds the event question
+    d["group"], d["tags"] = "s:" + d.series, ""
+    return d
+
+
+def kalshi_rules(d):
+    """Like rules(): {rule: mask}, first match wins. Series and category rules first, then the text rules on title + option."""
+    bare = d.series.str.removeprefix("KX")
+    t = d.question.fillna("") + " || " + d.option.fillna("")
+    out = {}
+    for rule, pat, not_pat in KALSHI_SERIES:
+        hit = has(bare, pat, case=True) & (~has(bare, not_pat, case=True) if not_pat else True)
+        out[rule] = out[rule] | hit if rule in out else hit
+    text = {k: v for k, v in rules(d.assign(tags="", description=None, game=None, category=None, event_title=None, question=t), True).items()}
+    cat = d.category.fillna("")
+    out["mentions"] |= cat.eq("Mentions") | text["mentions"] | has(d.question.fillna(""), KALSHI_SAY)
+    out["asset_price"] |= text["asset_price"] | cat.isin(["Crypto", "Financials"]) & has(t, KALSHI_PRICE) & ~has(t, NOT_PRICE)
+    out["sports"] |= cat.eq("Sports") & (has(t, SPORTS_Q) | has(t, r"\brecords? \d+\+|\bwins? by|winner\?|total points")) & ~has(t, NOT_SPORTS + r"|\bimo\b")
+    out["weather"] |= (cat.eq("Climate and Weather") & has(t, KALSHI_WEATHER) | has(t, WEATHER)) & ~has(t, NOT_WEATHER + r"|rotten tomatoes|snow white")
+    out["central_bank"] |= text["central_bank"]
+    for rule in ["random", "stat"]:  # kept for the record; these go to the LLM, as on Polymarket
+        out[rule] = text[rule]
+    return out
+
+
 def rules(d, polymarket):
     q, tags = d.question.fillna(""), d.tags
     t = q + " || " + d.event_title.fillna("") if polymarket else q
@@ -167,11 +224,11 @@ def rules(d, polymarket):
     return out
 
 
-def sieve(d, polymarket, name):
+def sieve(d, polymarket, name, found=None):
     d["rule"] = None
     events = f" in {d.event_id.nunique():,} events" if "event_id" in d else ""
     print(f"\n{name}: {len(d):,} markets{events} in {d.group.nunique():,} groups\n{'rule':14s}{'function':10s}{'markets':>9s}{'groups':>8s}")
-    for rule, hit in rules(d, polymarket).items():
+    for rule, hit in (found if found is not None else rules(d, polymarket)).items():
         new = hit & d.rule.isna()
         d.loc[new, "rule"] = rule
         print(f"{rule:14s}{FUNCTION[rule]:10s}{new.sum():9,d}{d[new].group.nunique():8,d}")
@@ -188,5 +245,13 @@ def sieve(d, polymarket, name):
 
 
 if __name__ == "__main__":
-    sieve(load_polymarket(), True, "polymarket")
-    sieve(load_manifold(), False, "manifold")
+    import sys
+    if sys.argv[1:] == ["kalshi"]:
+        d = load_kalshi()
+        sieve(d, True, "kalshi", kalshi_rules(d))
+        d["rule"] = d.rule.where(d.rule.isin(KALSHI_REMOVE))  # the other rules' markets go to the LLM, as on Polymarket
+        d[["id", "event_ticker", "series", "category", "rule"]].to_parquet(DATA / "categories/kalshi.parquet", index=False)
+        print(f"removed {d.rule.notna().sum():,}, left for the LLM {d.rule.isna().sum():,} in {d[d.rule.isna()].series.nunique():,} series")
+    else:
+        sieve(load_polymarket(), True, "polymarket")
+        sieve(load_manifold(), False, "manifold")

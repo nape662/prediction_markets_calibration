@@ -1,6 +1,7 @@
 """Polymarket and Manifold on the same axes, for lw_calibration.md. Run in a tmux session (the Manifold loader takes a few minutes).
 
 python src/both_platforms.py -> plots/all_markets_per_option.png, plots/no_default_side.png, plots/metrics.csv
+    and, once kalshi/results.jsonl exists, plots/all_markets_three_platforms.png with Kalshi as a third line (kalshi/calibration.py sample)
 Samples are the main ones of polymarket/calibration.py (closed_by_feb, $1,000 traded before the moment, one-winner events summing to at most 130%)
 and manifold/second_pass_analysis.py (world markets, 15+ bettors by the moment, still open then), pooled with Manifold multiple-choice options
 (manifold_mc/calibration.py: each option a YES/NO forecast, world markets, 15+ direct bettors on that option by then). Price at a fixed time after trading starts / creation.
@@ -22,9 +23,14 @@ import second_pass_analysis as mf
 spec = importlib.util.spec_from_file_location("mc", ROOT / "manifold_mc/calibration.py")  # same module name as polymarket/calibration.py
 mc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mc)
+spec = importlib.util.spec_from_file_location("kc", ROOT / "kalshi/calibration.py")
+kc = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(kc)
 
 OUT, HORIZONS, MIN_BIN = ROOT / "plots", ["1d", "1w", "1m"], 30
 PLATFORMS = [("Polymarket", "#1d4ed8", "markets"), ("Manifold", "#c2410c", "markets")]
+KALSHI = ("Kalshi", "#7c3aed", "markets")
+OFFSETS = [(-5, 6), (6, -10), (6, 4)]
 
 
 def load():
@@ -57,13 +63,13 @@ def bins(g):
     return pd.DataFrame(rows).set_index("bin").reindex(range(10))  # a dropped bin breaks the line
 
 
-def figure(data, keep, name, title):
+def figure(data, keep, name, title, platforms=PLATFORMS, note=""):
     fig, axes = plt.subplots(1, 3, figsize=(15, 6.2), sharey=True)
     for ax, h in zip(axes, HORIZONS):
         ax.plot([0, 100], [0, 100], color="#bbbbbb", lw=1, zorder=0)
         ax.grid(color="#eeeeee", lw=.6)
         ax.spines[["top", "right"]].set_visible(False)
-        for (platform, color, unit), offset in zip(PLATFORMS, [(-5, 6), (6, -10)]):
+        for (platform, color, unit), offset in zip(platforms, OFFSETS):
             g = data[platform]
             g = g[(g.horizon == h) & keep(g)]
             b = bins(g)
@@ -79,8 +85,8 @@ def figure(data, keep, name, title):
              "Polymarket: last hourly API price at or before the moment, markets closed before Feb 2, 2026, only moments with $1,000+ traded on-chain before them.\n"
              "Manifold: probability after the last bet, 15+ distinct bettors on the binary market or the specific option by the moment.\n"
              "Dots: markets grouped into 10-point price bins (0-10%, 10-20%, ...), bins under 30 markets dropped, number = markets in the bin. "
-             "Bars: 95%, resampling Polymarket events or Manifold creators.", fontsize=8.5, color="#555555")
-    fig.tight_layout(rect=(0, .13, 1, .96))
+             "Bars: 95%, resampling Polymarket events or Manifold creators." + note, fontsize=8.5, color="#555555")
+    fig.tight_layout(rect=(0, .13 + .02 * note.count("\n"), 1, .96))
     fig.savefig(OUT / name, dpi=140)
     plt.close(fig)
 
@@ -96,6 +102,12 @@ def main():
     pd.DataFrame(rows).round(4).to_csv(OUT / "metrics.csv", index=False)
     figure(data, groups[0][1], "all_markets_per_option.png", "All filtered markets: both platforms sit near the diagonal, Manifold below it")
     figure(data, groups[1][1], "no_default_side.png", "Only markets where nothing happening doesn't decide the answer")
+    if (ROOT / "kalshi/results.jsonl").exists():
+        k = kc.frame()
+        vol, _ = kc.choose_threshold(k)
+        data["Kalshi"] = kc.sample(k, vol)
+        figure(data, groups[0][1], "all_markets_three_platforms.png", "All filtered markets on three platforms", PLATFORMS + [KALSHI],
+               f"\nKalshi: Becker's data (fetched 2025-11-24), last trade at or before the moment (at most 3 days old), ${vol:,}+ of taker dollars traded before it; same junk filter (Haiku). Bars resample events.")
 
 
 if __name__ == "__main__":

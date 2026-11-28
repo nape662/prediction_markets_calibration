@@ -59,12 +59,17 @@ def by_year(m):
     plt.close(fig)
 
 
-OUT.mkdir(exist_ok=True)
-mb = pd.read_csv(ROOT / "manifold/plots/pooled/bins.csv")
-mb = mb[mb.series.isin([f"default {s}: deadline passed" for s, _, _ in SIDES])].assign(side=lambda d: d.series.str.removeprefix("default ").str.removesuffix(": deadline passed"))
-by_side(mb, "by_side_manifold.png", "Manifold: YES is overpriced where nothing happening means NO, and underpriced where it means YES", "creation")
-pb = pd.read_csv(ROOT / "polymarket/plots/bins.csv")
-pb = pb[(pb.cohort == "closed_by_feb") & (pb.split == "default_side_passed") & (pb.anchor == "after_start")]
-pb = pb.assign(side=pb.group.map({label: side for side, _, label in SIDES}))
-by_side(pb, "by_side_polymarket.png", "Polymarket: the same direction, about half as large", "trading starts")
-by_year(pd.read_csv(ROOT / "manifold/plots/pooled/metrics.csv"))
+def main():
+    OUT.mkdir(exist_ok=True)
+    mb = pd.read_csv(ROOT / "manifold/plots/pooled/bins.csv")
+    mb = mb[mb.series.isin([f"default {s}: deadline passed" for s, _, _ in SIDES])].assign(side=lambda d: d.series.str.removeprefix("default ").str.removesuffix(": deadline passed"))
+    by_side(mb, "by_side_manifold.png", "Manifold: YES is overpriced where nothing happening means NO, and underpriced where it means YES", "creation")
+    pb = pd.read_csv(ROOT / "polymarket/plots/bins.csv")
+    pb = pb[(pb.cohort == "closed_by_feb") & (pb.split == "default_side_passed") & (pb.anchor == "after_start")]
+    pb = pb.assign(side=pb.group.map({label: side for side, _, label in SIDES}))
+    by_side(pb, "by_side_polymarket.png", "Polymarket: the same direction, about half as large", "trading starts")
+    by_year(pd.read_csv(ROOT / "manifold/plots/pooled/metrics.csv"))
+
+
+if __name__ == "__main__":  # kalshi/calibration.py imports by_side
+    main()
