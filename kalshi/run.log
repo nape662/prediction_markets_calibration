@@ -87,3 +87,4 @@ TSAW-22JUN19-A2.2: {"id":"TSAW-22JUN19-A2.2","default_side":"NONE","outside_refe
 8,500 calls done, $6.26 spent
 pass 2: 0 of 8,574 left, $6.32 spent
 8,574 of 8,574 answered, $0.000731 per market at list price, $6.32 in all, $0.05 of it on replies that failed the format check
+labeling exited with 0
