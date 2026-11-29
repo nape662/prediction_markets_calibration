@@ -1,0 +1,21 @@
+check,by,n,price,yes,gap,shift,low,high
+"series clusters, default NO: deadline passed",series,680,0.3783,0.3221,0.0562,-0.4220,-0.7190,-0.1555
+"series clusters, default NONE: deadline passed",series,733,0.4932,0.4748,0.0184,-0.1550,-0.4507,0.1012
+"freshness 1h, default NO: deadline passed",creator,176,0.4058,0.3750,0.0308,-0.1988,-0.6296,0.2277
+"freshness 1h, default NONE: deadline passed",creator,196,0.4583,0.4439,0.0144,-0.1057,-0.4863,0.2754
+"freshness 24h, default NO: deadline passed",creator,583,0.3844,0.3310,0.0534,-0.3833,-0.6460,-0.1342
+"freshness 24h, default NONE: deadline passed",creator,622,0.4942,0.4775,0.0167,-0.1318,-0.3943,0.1343
+"freshness 72h, default NO: deadline passed",creator,680,0.3783,0.3221,0.0562,-0.4220,-0.6539,-0.2029
+"freshness 72h, default NONE: deadline passed",creator,733,0.4932,0.4748,0.0184,-0.1550,-0.4256,0.1457
+"last taker yes, all",creator,1086,0.4707,0.4429,0.0278,-0.1983,-0.3805,-0.0045
+"last taker yes, default NO: deadline passed",creator,358,0.4087,0.3352,0.0735,-0.5194,-0.9327,-0.2417
+"last taker no, all",creator,946,0.4609,0.4641,-0.0032,0.0255,-0.1810,0.2527
+"last taker no, default NO: deadline passed",creator,322,0.3445,0.3075,0.0370,-0.2980,-0.5939,-0.0095
+"buffer 7d, default NO",creator,747,0.3856,0.3280,0.0577,-0.4293,-0.6718,-0.1875
+"buffer 7d, Kalshi expected expiration, default NO",creator,790,0.3874,0.3291,0.0582,-0.4322,-0.6715,-0.2278
+"buffer 30d, default NO",creator,680,0.3783,0.3221,0.0562,-0.4220,-0.6539,-0.2029
+"buffer 30d, Kalshi expected expiration, default NO",creator,726,0.3822,0.3209,0.0612,-0.4577,-0.7186,-0.2271
+"buffer 90d, default NO",creator,571,0.3767,0.3205,0.0562,-0.4122,-0.6729,-0.1416
+"buffer 90d, Kalshi expected expiration, default NO",creator,611,0.3834,0.3241,0.0594,-0.4338,-0.7131,-0.2003
+"each event once, default NO: deadline passed",creator,680,0.3771,0.3088,0.0683,-0.5172,-0.7735,-0.2945
+"each event once, default NONE: deadline passed",creator,733,0.4557,0.4533,0.0024,-0.0235,-0.2672,0.2561

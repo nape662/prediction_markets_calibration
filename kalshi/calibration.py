@@ -104,9 +104,18 @@ def line(g, clip=.01):
     """logit(YES rate) = a + b logit(price), standard errors clustered by event. b above 1: longshot bias (prices too close to 50%).
     clip .01: src/stats.py logit, as for the by-side lines (src/pooled_bias.py); .001 with every market: the published overall Polymarket and Manifold fit."""
     p = g.prob.clip(clip, 1 - clip).to_numpy()
-    f = sm.GLM(g.y.to_numpy(), sm.add_constant(np.log(p / (1 - p))), family=sm.families.Binomial(), freq_weights=g.w.to_numpy() if "w" in g else None) \
-        .fit(cov_type="cluster", cov_kwds=dict(groups=pd.factorize(g.creator)[0]))
-    return dict(n=len(g), events=g.creator.nunique(), alpha=f.params[0], alpha_low=f.conf_int()[0, 0], alpha_high=f.conf_int()[0, 1], beta=f.params[1], beta_low=f.conf_int()[1, 0], beta_high=f.conf_int()[1, 1])
+    x, y = sm.add_constant(np.log(p / (1 - p))), g.y.to_numpy()
+    if "w" not in g:
+        f = sm.GLM(y, x, family=sm.families.Binomial()).fit(cov_type="cluster", cov_kwds=dict(groups=pd.factorize(g.creator)[0]))
+        ci = f.conf_int()
+        return dict(n=len(g), events=g.creator.nunique(), alpha=f.params[0], alpha_low=ci[0, 0], alpha_high=ci[0, 1], beta=f.params[1], beta_low=ci[1, 0], beta_high=ci[1, 1])
+    # weighted: statsmodels can't cluster with weights, so the interval resamples events (200 draws)
+    w, codes = g.w.to_numpy(), pd.factorize(g.creator)[0]
+    fit = lambda i: sm.GLM(y[i], x[i], family=sm.families.Binomial(), freq_weights=w[i]).fit().params
+    est, rng, members = fit(np.arange(len(g))), np.random.default_rng(0), [np.flatnonzero(codes == k) for k in range(codes.max() + 1)]
+    draws = np.array([fit(np.concatenate([members[k] for k in rng.integers(0, len(members), len(members))])) for _ in range(200)])
+    lo, hi = np.percentile(draws, [2.5, 97.5], axis=0)
+    return dict(n=len(g), events=g.creator.nunique(), alpha=est[0], alpha_low=lo[0], alpha_high=hi[0], beta=est[1], beta_low=lo[1], beta_high=hi[1])
 
 
 def fits(g):
@@ -210,7 +219,7 @@ def figures(b, vol):
     sys.path.insert(0, str(ROOT / "src"))
     import bias_plots
     side = b[b.group.str.fullmatch(r"default \w+: deadline passed")].assign(side=lambda x: x.group.str.extract(r"default (\w+)")[0])
-    bias_plots.by_side(side, "by_side_kalshi.png", "Kalshi: YES priced against what happens if nothing new happens", "trading opens")
+    bias_plots.by_side(side, "by_side_kalshi.png", "Kalshi: YES is overpriced where nothing happening means NO (too few markets where it means YES to plot)", "trading opens")
     fig, axes = plt.subplots(1, 3, figsize=(15, 5.6), sharey=True)
     for ax, h in zip(axes, HORIZONS):
         g = b[(b.group == "all") & (b.horizon == h) & (b.n >= MIN_BIN)].set_index("bin").reindex(range(10))
