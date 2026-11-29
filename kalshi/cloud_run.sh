@@ -6,11 +6,17 @@ cd "$(dirname "$0")/.."
 PY=${PY:-python3}
 $PY kalshi/labeling.py run >> kalshi/run.log 2>&1 &
 pid=$!
-commit() {
-    git add kalshi/results.jsonl kalshi/failed.jsonl kalshi/run.log 2>/dev/null
-    git commit -qm "Kalshi labels: $(wc -l < kalshi/results.jsonl) markets" || return 0
-    for i in 1 2 3 4 5; do git pull -q --rebase origin master && git push -q origin HEAD:master && return 0; sleep 30; done
-    echo "push failed" >&2
+commit() {  # never stash or rebase: the labeler keeps kalshi/results.jsonl open, and a rewritten file would lose its writes
+    git add kalshi/results.jsonl kalshi/run.log
+    [ -f kalshi/failed.jsonl ] && git add kalshi/failed.jsonl
+    git commit -qm "Kalshi labels: $(wc -l < kalshi/results.jsonl) markets" || true  # nothing new: still push earlier commits
+    for i in 1 2 3 4 5; do
+        git push -q origin HEAD:master && return 0
+        git pull -q --no-rebase --no-edit origin master  # master moved: merge; it only touches files the others changed
+        sleep 30
+    done
+    echo "push failed" | tee -a kalshi/run.log >&2
+    return 1
 }
 while kill -0 $pid 2>/dev/null; do
     i=0
@@ -20,5 +26,5 @@ done
 wait $pid
 status=$?
 echo "labeling exited with $status" | tee -a kalshi/run.log
-commit
+commit || status=1
 exit $status

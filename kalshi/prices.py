@@ -28,7 +28,8 @@ def snapshots(con):
     con.execute(f"""create temp table tr as select ticker, created_time::timestamptz ts, yes_price / 100.0 price, taker_side side,
                     sum(count * case when taker_side = 'yes' then yes_price else no_price end / 100.0) over w dollars, row_number() over w trades
                     from '{BECKER}/trades/*.parquet' where ticker in (select ticker from cand)
-                    window w as (partition by ticker order by created_time, trade_id rows unbounded preceding)""")
+                    window w as (partition by ticker order by created_time, trade_id rows unbounded preceding)
+                    qualify row_number() over (partition by ticker, created_time order by trade_id desc) = 1""")  # tied trades: the last one, with the full total
     con.execute(f"""copy (select m.ticker, m.horizon, m.t, tr.price, epoch(m.t - tr.ts) / 3600 age_h, tr.side, coalesce(tr.dollars, 0) dollars, coalesce(tr.trades, 0) trades
                     from mom m asof left join tr on m.ticker = tr.ticker and tr.ts <= m.t) to '{SNAPS}'""")
 
@@ -38,9 +39,9 @@ def siblings(con):
                     join '{BECKER}/markets/*.parquet' m using (ticker)""")
     con.execute(f"""create temp table pairs as select f.ticker, f.horizon, f.t, m.ticker sib from foc f join '{BECKER}/markets/*.parquet' m using (event_ticker)
                     where m.open_time::timestamptz <= f.t and f.t < m.close_time::timestamptz""")
-    con.execute(f"""create temp table tr as select ticker, created_time::timestamptz ts, yes_price / 100.0 price from '{BECKER}/trades/*.parquet'
-                    where ticker in (select sib from pairs)""")
-    con.execute(f"""copy (select p.ticker, p.horizon, sum(tr.price) event_sum, count(tr.price) siblings_priced, count(*) siblings_open
+    con.execute(f"""create temp table tr as select ticker, created_time::timestamptz ts, yes_price price from '{BECKER}/trades/*.parquet'
+                    where ticker in (select sib from pairs) qualify row_number() over (partition by ticker, created_time order by trade_id desc) = 1""")
+    con.execute(f"""copy (select p.ticker, p.horizon, sum(tr.price) / 100 event_sum, count(tr.price) siblings_priced, count(*) siblings_open
                     from pairs p asof left join tr on p.sib = tr.ticker and tr.ts <= p.t group by all) to '{SUMS}'""")
 
 

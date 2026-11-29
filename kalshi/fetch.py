@@ -74,6 +74,7 @@ def get(path, **params):
 
 
 def totals():
+    DATA.mkdir(parents=True, exist_ok=True)
     duckdb.connect().execute(f"""copy (select ticker, count(*) trades, sum(count) contracts,
         sum(count * case when taker_side = 'yes' then yes_price else no_price end) / 100.0 dollars, min(created_time) first_trade, max(created_time) last_trade
         from '{BECKER}/trades/*.parquet' group by ticker) to '{TOTALS}'""")

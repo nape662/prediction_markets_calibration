@@ -32,6 +32,7 @@ BECKER = ROOT / "data/becker/data/kalshi/markets"
 JUNK = {"crypto_price", "other_asset_price", "sports_match", "sports_tournament", "sports_performance", "central_bank_rate", "weather_measurement", "scheduled_release",
         "speech_or_posts", "existing_fact"}  # as polymarket/calibration.py
 HORIZONS, MIN_BIN, MAX_SUM, MAX_AGE_H, MIN_MARKETS = ["1d", "1w", "1m"], 30, 1.3, 72, 3000
+LEAKED = {"KXMUSKDOGE-26"}  # its rules text, as the API serves it now, carries Kalshi's Feb 2025 ruling on what happened; Haiku saw it, so the event is left out
 FETCH, BUFFER = pd.Timestamp("2025-11-24"), pd.Timedelta(days=30)  # Becker fetched Kalshi on 2025-11-24
 SIDES = [("NO", "#c2410c", "Nothing happening means NO"), ("YES", "#1d4ed8", "Nothing happening means YES"), ("NONE", "#047857", "No default side")]
 
@@ -46,9 +47,11 @@ def labels():
 def frame():
     lab = labels()
     s = pd.read_parquet(DATA / "snapshots.parquet").merge(lab, on="ticker", validate="m:1")
+    s = s[s.price.notna()]  # no trade before the moment
     m = pd.read_parquet(BECKER, columns=["ticker", "event_ticker", "result", "created_time", "open_time"])
     size = m.groupby("event_ticker").size().rename("event_size")
     s = s.merge(m[m.ticker.isin(s.ticker)], on="ticker", validate="m:1").merge(size, left_on="event_ticker", right_index=True)
+    s = s[~s.event_ticker.isin(LEAKED)]
     ev = {e["event_ticker"]: e.get("mutually_exclusive") for e in map(json.loads, open(DATA / "api/events.jsonl")) if "event_ticker" in e}
     s["one_winner"] = s.event_ticker.map(ev).astype(object)
     s.loc[s.event_size == 1, "one_winner"] = False
@@ -60,11 +63,11 @@ def frame():
     s["y"] = (s.result == "yes").astype(int)
     s["creator"] = s.event_ticker  # the resampling unit, named creator for the shared helpers
     s["series"] = s.event_ticker.str.split("-").str[0]
-    s["year"] = s.open_time.dt.year
+    s["year"] = s.created_time.dt.year
     created = s.created_time.dt.tz_convert(None).dt.normalize()
     said = pd.to_datetime(s.stated_deadline, errors="coerce")
     s["said"] = said.where(~(said < created))  # a date before the market existed counts as none
-    s["api_deadline"] = pd.to_datetime(s.ticker.map(api), utc=True).dt.tz_convert(None)
+    s["api_deadline"] = pd.to_datetime(s.ticker.map(api), utc=True, format="ISO8601").dt.tz_convert(None)
     s["prob"] = s.price.clip(.001, .999)
     s["bin"] = np.minimum((s.prob * 10).astype(int), 9)
     return s
@@ -75,7 +78,7 @@ def passed(s, buffer=BUFFER, col="said"):
 
 
 def sample(s, min_vol, max_age=MAX_AGE_H):
-    return s[~s.junk & (s.age_h <= max_age) & (s.dollars >= min_vol) & ~(s.one_winner.eq(True) & (s.event_sum > MAX_SUM))]
+    return s[~s.junk & (s.age_h <= max_age) & (s.dollars >= min_vol) & ~(s.one_winner.eq(True) & (s.event_sum > MAX_SUM + 1e-9))]
 
 
 def metrics(g):
@@ -130,7 +133,7 @@ def main():
                 if len(g) >= MIN_BIN:
                     rows.append(dict(min_vol=v, group=name, horizon=h, **metrics(g)))
                     t = g[~g.excluded]
-                    if len(t) >= MIN_BIN and t.y.nunique() == 2:
+                    if len(t) >= MIN_BIN and t.y.nunique() == 2 and t.event_ticker.nunique() >= 2 and t.prob.nunique() >= 2:
                         lines.append(dict(min_vol=v, group=name, horizon=h, **line(t)))
                 if v == vol:
                     brows += bins(g, group=name, horizon=h)
