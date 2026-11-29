@@ -79,3 +79,11 @@ KXSPOTIFYD-25JAN28-4: {"id":"KXSPOTIFYD-25JAN28-4","default_side":"NONE","outsid
 7,500 calls done, $5.52 spent
 KXBILLBOARDRUNNERUPSONG-25SEP13-SAB: {"id":"KXBILLBOARDRUNNERUPSONG-25SEP13-SAB","default_side":"NONE","outside_reference":"unsure","stated_deadline":"2025-09-13","early_side":"NEITHER","early_path":"NONE","substantive":55,"yes":[],"unsure":["outside_reference","scheduled_release"]}
 KXTSAW-25JUN29-A2.80: {"id":"KXTSAW-25JUN29-A2.80","default_side":"NONE","outside_reference":"unsure","stated_deadline":"2025-06-29","early_side":"NEITHER","early_path":"NONE","substantive":55,"yes":["scheduled_release"],"unsure":["outside_reference"]}
+FRMMAX-22DEC29-P8.5: {"id":"FRMMAX-22DEC29-P8.5","default_side":"NO","outside_reference":"yes","stated_deadline":"2022-12-29","early_side":"YES_EARLY","early_path":"NORMAL","substantive":60,"yes":["scheduled_release","outside_reference"],"unsure":["other_asset_price"]}
+8,000 calls done, $5.90 spent
+TOPALBUMBYDONTOLIVER-24: {"id":"TOPALBUMBYDONTOLIVER-24","default_side":"NONE","outside_reference":"unsure","stated_deadline":"2024-12-28","early_side":"NEITHER","early_path":"NONE","substantive":55,"yes":[],"unsure":["scheduled_release","outside_reference"]}
+KXTOPSONGRECORDMANCHILD-2: {"id":"KXTOPSONGRECORDMANCHILD-2","default_side":"YES","outside_reference":"unsure","stated_deadline":"2027-01-01","early_side":"BOTH","early_path":"NORMAL","substantive":40,"yes":[],"unsure":["outside_reference"]}
+TSAW-22JUN19-A2.2: {"id":"TSAW-22JUN19-A2.2","default_side":"NONE","outside_reference":"unsure","stated_deadline":"2022-06-19","early_side":"NEITHER","early_path":"NONE","substantive":55,"yes":["scheduled_release"],"unsure":["outside_reference"]}
+8,500 calls done, $6.26 spent
+pass 2: 0 of 8,574 left, $6.32 spent
+8,574 of 8,574 answered, $0.000731 per market at list price, $6.32 in all, $0.05 of it on replies that failed the format check
