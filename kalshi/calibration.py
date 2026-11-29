@@ -77,31 +77,48 @@ def passed(s, buffer=BUFFER, col="said"):
     return s[col] < FETCH - buffer
 
 
-def sample(s, min_vol, max_age=MAX_AGE_H):
-    return s[~s.junk & (s.age_h <= max_age) & (s.dollars >= min_vol) & ~(s.one_winner.eq(True) & (s.event_sum > MAX_SUM + 1e-9))]
+def sample(s, min_vol, max_age=MAX_AGE_H, known=True):
+    """known: leave out events whose one-winner flag the API doesn't give, as polymarket/calibration.py does (a check keeps them)."""
+    d = s[~s.junk & (s.age_h <= max_age) & (s.dollars >= min_vol) & ~(s.one_winner.eq(True) & (s.event_sum > MAX_SUM + 1e-9))]
+    return d[~d.unknown] if known else d
+
+
+def weigh(d):
+    """Within each moment, an event's markets share weight 1 (polymarket/calibration.py weigh()); set before any split by side or deadline."""
+    return d.assign(w=1 / d.groupby(["horizon", "event_ticker"]).ticker.transform("size"))
 
 
 def metrics(g):
-    p, y = g.prob, g.y
-    base = y.mean()
+    p, y, w = g.prob, g.y, g.w if "w" in g else None
+    base = np.average(y, weights=w)
     shift = summary(g[~g.excluded]) if (~g.excluded).sum() >= MIN_BIN else {}
-    return dict(markets=len(g), events=g.event_ticker.nunique(), unknown_one_winner=int(g.unknown.sum()), one_winner=int(g.one_winner.eq(True).sum()),
-                price_all=p.mean(), yes_all=base, gap_all=p.mean() - base, brier=((p - y) ** 2).mean(), brier_base_rate=((base - y) ** 2).mean(),
-                log_loss=-(y * np.log(p) + (1 - y) * np.log(1 - p)).mean(), auroc=roc_auc_score(y, p) if 0 < base < 1 else np.nan,
-                balanced_accuracy=balanced_accuracy_score(y, p > .5), **shift)
+    left = (g.api_deadline - g.t.dt.tz_convert(None)).dt.days  # stated time left (Kalshi's expected expiration, set in advance; not the actual close)
+    return dict(markets=len(g), events=g.event_ticker.nunique(), series=g.series.nunique(), unknown_one_winner=int(g.unknown.sum()), one_winner=int(g.one_winner.eq(True).sum()),
+                days_left_stated=left.median(), price_all=np.average(p, weights=w), yes_all=base, gap_all=np.average(p, weights=w) - base,
+                brier=np.average((p - y) ** 2, weights=w), brier_base_rate=np.average((base - y) ** 2, weights=w),
+                log_loss=-np.average(y * np.log(p) + (1 - y) * np.log(1 - p), weights=w), auroc=roc_auc_score(y, p, sample_weight=w) if 0 < base < 1 else np.nan,
+                balanced_accuracy=balanced_accuracy_score(y, p > .5, sample_weight=w), **shift)
 
 
-def line(g):
-    """logit(YES rate) = a + b logit(price), standard errors clustered by event. b above 1: longshot bias (prices too close to 50%)."""
-    f = sm.GLM(g.y.to_numpy(), sm.add_constant(logit(g.prob.to_numpy())), family=sm.families.Binomial()).fit(cov_type="cluster", cov_kwds=dict(groups=pd.factorize(g.creator)[0]))
-    return dict(n=len(g), alpha=f.params[0], beta=f.params[1], beta_low=f.conf_int()[1, 0], beta_high=f.conf_int()[1, 1])
+def line(g, clip=.01):
+    """logit(YES rate) = a + b logit(price), standard errors clustered by event. b above 1: longshot bias (prices too close to 50%).
+    clip .01: src/stats.py logit, as for the by-side lines (src/pooled_bias.py); .001 with every market: the published overall Polymarket and Manifold fit."""
+    p = g.prob.clip(clip, 1 - clip).to_numpy()
+    f = sm.GLM(g.y.to_numpy(), sm.add_constant(np.log(p / (1 - p))), family=sm.families.Binomial(), freq_weights=g.w.to_numpy() if "w" in g else None) \
+        .fit(cov_type="cluster", cov_kwds=dict(groups=pd.factorize(g.creator)[0]))
+    return dict(n=len(g), events=g.creator.nunique(), alpha=f.params[0], alpha_low=f.conf_int()[0, 0], alpha_high=f.conf_int()[0, 1], beta=f.params[1], beta_low=f.conf_int()[1, 0], beta_high=f.conf_int()[1, 1])
+
+
+def fits(g):
+    return len(g) >= MIN_BIN and g.y.nunique() == 2 and g.creator.nunique() >= 2 and g.prob.nunique() >= 2
 
 
 def bins(g, **tags):
     rows = []
     for b, x in g.groupby("bin"):
         lo, hi = boot_rate(x) if len(x) >= MIN_BIN and 0 < x.y.mean() < 1 else (np.nan, np.nan)
-        rows.append(dict(**tags, bin=b, n=len(x), price=x.prob.mean(), yes=x.y.mean(), yes_low=lo, yes_high=hi))
+        w = x.w if "w" in x else None  # weighted: n is the summed weight, about the number of events
+        rows.append(dict(**tags, bin=b, n=len(x) if w is None else w.sum(), markets=len(x), price=np.average(x.prob, weights=w), yes=np.average(x.y, weights=w), yes_low=lo, yes_high=hi))
     return rows
 
 
@@ -126,23 +143,34 @@ def main():
     vol, counts = choose_threshold(s)
     rows, brows, lines, checks, years = [], [], [], [], []
     for v in (1000, 500):
-        d = sample(s, v)
-        for h in HORIZONS:
-            x = d[d.horizon == h]
-            for name, g in groups(x):
-                if len(g) >= MIN_BIN:
-                    rows.append(dict(min_vol=v, group=name, horizon=h, **metrics(g)))
+        base = sample(s, v)
+        common = set.intersection(*(set(base[base.horizon == h].ticker) for h in HORIZONS))  # priced and open at all three moments
+        variants = {"markets": base, "events": weigh(base), "same markets at 1d/1w/1m": base[base.ticker.isin(common)]}
+        if v == vol:
+            variants["incl. unknown one-winner flag"] = sample(s, v, known=False)
+        for weighting, d in variants.items():
+            for h in HORIZONS:
+                x = d[d.horizon == h]
+                for name, g in groups(x):
+                    if len(g) < MIN_BIN:
+                        continue
+                    tags = dict(min_vol=v, weighting=weighting, group=name, horizon=h)
+                    rows.append(dict(**tags, **metrics(g)))
                     t = g[~g.excluded]
-                    if len(t) >= MIN_BIN and t.y.nunique() == 2 and t.event_ticker.nunique() >= 2 and t.prob.nunique() >= 2:
-                        lines.append(dict(min_vol=v, group=name, horizon=h, **line(t)))
-                if v == vol:
-                    brows += bins(g, group=name, horizon=h)
+                    if fits(t):
+                        lines.append(dict(**tags, fit="no one-winner, clip 1%", **line(t)))
+                    if name == "all" and fits(g):
+                        lines.append(dict(**tags, fit="every market, clip 0.1% (published fit)", **line(g, .001)))
+                    if weighting in ("markets", "events") and v == vol:
+                        brows += bins(g, weighting=weighting, group=name, horizon=h)
     d = sample(s, vol)
     w = d[d.horizon == "1w"]
-    def check(name, g, **extra):
+    def check(name, g, by="creator", **extra):
         t = g[~g.excluded]
         if len(t) >= MIN_BIN:
-            checks.append(dict(check=name, **extra, **summary(t)))
+            checks.append(dict(check=name, by=by, **extra, **summary(t, by=by)))
+    for side in ("NO", "YES", "NONE"):
+        check(f"series clusters, default {side}: deadline passed", w[(w.default_side == side) & passed(w)], by="series")
     for age in (1, 24, 72):
         for side in ("NO", "YES", "NONE"):
             g = sample(s, vol, age)
@@ -154,9 +182,10 @@ def main():
     for days in (7, 30, 90):
         check(f"buffer {days}d, default NO", w[(w.default_side == "NO") & passed(w, pd.Timedelta(days=days))])
         check(f"buffer {days}d, Kalshi expected expiration, default NO", w[(w.default_side == "NO") & passed(w, pd.Timedelta(days=days), "api_deadline")])
+    ww = weigh(d)[lambda x: x.horizon == "1w"]  # weights set on the whole moment, before the split
     for side in ("NO", "YES", "NONE"):
         g = w[(w.default_side == side) & passed(w)]
-        check(f"each event once, default {side}: deadline passed", g.assign(w=1 / g.groupby("event_ticker").ticker.transform("size")))
+        check(f"each event once, default {side}: deadline passed", ww[(ww.default_side == side) & passed(ww)])
         for year, y in g.groupby("year"):
             t = y[~y.excluded]
             if len(t) >= MIN_BIN:
@@ -165,13 +194,16 @@ def main():
             t = y[~y.excluded]
             if len(t) >= MIN_BIN:
                 years.append(dict(side=f"{side}, deadline not required", year=year, **summary(t)))
+    u = sample(s, vol, known=False)
+    coverage = u[u.horizon == "1w"].groupby("year").agg(markets=("ticker", "size"), unknown_one_winner=("unknown", "sum"), deadline_missing=("said", lambda x: x.isna().sum()))
+    coverage.to_csv(OUT / "coverage_by_year.csv")
     pd.DataFrame(rows).to_csv(OUT / "metrics.csv", index=False, float_format="%.4f")
     pd.DataFrame(lines).to_csv(OUT / "lines.csv", index=False, float_format="%.4f")
     pd.DataFrame(brows).to_csv(OUT / "bins.csv", index=False, float_format="%.4f")
     pd.DataFrame(checks).to_csv(OUT / "checks.csv", index=False, float_format="%.4f")
     pd.DataFrame(years).to_csv(OUT / "by_year.csv", index=False, float_format="%.4f")
     json.dump(dict(min_vol=vol, markets_1w={str(k): v for k, v in counts.items()}), open(OUT / "threshold.json", "w"))
-    figures(pd.DataFrame(brows), vol)
+    figures(pd.DataFrame(brows).query("weighting == 'markets'"), vol)
 
 
 def figures(b, vol):
