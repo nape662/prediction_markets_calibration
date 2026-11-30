@@ -33,15 +33,19 @@ KALSHI = ("Kalshi", "#7c3aed", "markets")
 OFFSETS = [(-5, 6), (6, -10), (6, 4)]
 
 
+def manifold_sample():
+    m, _ = mf.labeled()
+    m = m[(m.group == "world") & (m.bettors >= 15) & (m.anchor == "after_creation") & m.horizon.isin(HORIZONS) & (m.t < m.closeTime)]
+    c = mc.main_sample(mc.frame())
+    return m, c[c.group == "world"]
+
+
 def load():
     p = pm.frame()
     p = p[~p.junk & (p.cohort == "closed_by_feb") & (p.anchor == "after_start") & (p.vol >= pm.MIN_VOL) & p.neg_risk.notna() & ~(p.event_sum > pm.MAX_SUM)]
-    m, _ = mf.labeled()
-    m = m[(m.group == "world") & (m.bettors >= 15) & (m.anchor == "after_creation") & m.horizon.isin(HORIZONS) & (m.t < m.closeTime)]
-    cols = ["id", "horizon", "prob", "y", "creator", "default_side", "one_winner"]
     p = p.assign(one_winner=p.neg_risk == True)
-    c = mc.main_sample(mc.frame())
-    c = c[c.group == "world"]
+    m, c = manifold_sample()
+    cols = ["id", "horizon", "prob", "y", "creator", "default_side", "one_winner"]
     m = pd.concat([m.assign(one_winner=False)[cols].assign(w=1.0), c[cols + ["w"]]])
     return {"Polymarket": p[cols], "Manifold": m[cols]}, {"Polymarket": pm.weigh(p)[cols + ["w"]], "Manifold": m}
 
@@ -54,9 +58,13 @@ def metrics(g):
                 log_loss=-(y * np.log(p) + (1 - y) * np.log(1 - p)).mean(), auroc=roc_auc_score(y, p), balanced_accuracy=balanced_accuracy_score(y, p > .5))
 
 
+def price_bin(prob):
+    return np.minimum((prob * 10).astype(int), 9)
+
+
 def bins(g):
     rows = []
-    for b, x in g.groupby(np.minimum((g.prob * 10).astype(int), 9)):
+    for b, x in g.groupby(price_bin(g.prob)):
         if len(x) >= MIN_BIN:
             lo, hi = boot_rate(x)
             rows.append(dict(bin=b, n=len(x), price=x.prob.mean(), yes=x.y.mean(), lo=lo, hi=hi))

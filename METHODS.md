@@ -26,6 +26,7 @@ Do the prices of Polymarket and Manifold match how often things actually happen,
   Everything else is "world": the 27,752 markets above. On 100 random world markets, Opus scored 9 as hardly substantive, 5 of them about one streamer.
 - **Polymarket:** Haiku 5.5 answered the same kinds of tag questions. We drop a market if Haiku tags it as a crypto or other asset price, sports, a central-bank rate, weather, a scheduled release (CPI, jobs reports), who-says-what or post counts, or an existing fact, or if it scores 20 or less out of 100 on "substantive". At 1 week this drops 3,071 of 11,881 markets (26%), mostly who-says-what and tweet counts (1,925). Rankings like box office and app-store charts stay in.
 - **How much the LLM filter matters, 1 week after opening.** On Polymarket, without it the shift is −0.29; with it, −0.32. On Manifold binary markets, with the regex alone instead of the LLM filter, it is −0.47 instead of −0.51 (10,777 markets). The sports, price and weather markets the regex removes from Manifold are calibrated (+0.01, 919 markets). The ones it removes from Polymarket were never priced.
+- **What the regex prefilter would have removed from the Manifold chart.** On question titles and topic tags, the Manifold sieve flagged 160 of the 15,031 questions plotted at 1 day, 1 week or 1 month (1.06%) using the three categories screened out on Polymarket. It flagged 155 as sports, 4 as asset prices and 1 as weather. The 141 binary questions and 19 multiple-choice questions account for 184 of 17,658 plotted forecasts, counting each eligible option separately. The matches include false positives such as which companies would run Super Bowl LX ads and whether Bitcoin Core would reach 75,000 GitHub stars. The 1.06% measures the share flagged. The full set of matches is available for review in [`sieve_audit_flags.csv`](manifold/other/sieve_audit_flags.csv).
 
 #### Forecasts
 
@@ -72,6 +73,8 @@ The 1-day and 1-month numbers tell the same story; they are in `plots/metrics.cs
 #### Reproduce
 
 Code, labels and prompts: https://github.com/nape662/prediction_markets_calibration. `python src/both_platforms.py` draws both plots above and writes `plots/metrics.csv`. It reads the outputs of `polymarket/prices.py` and `manifold/second_pass_analysis.py` (see their docstrings). The raw data is not in the repository because of its size. It comes from the public APIs and the Becker dataset (github.com/Jon-Becker/prediction-market-analysis).
+
+Run `python manifold/other/sieve_audit.py` to reproduce the Manifold regex overlap and regenerate the flagged-question CSV from the committed chart sample. To rebuild the sample, pass `--refresh-sample` with the original Manifold snapshot files `data/manifold/snapshots.parquet` and `data/manifold_mc/snapshots.parquet` and the market metadata in `data/manifold/api/markets.jsonl`, `data/manifold/api/full.jsonl` and `data/manifold_mc/full.jsonl`. The exact counts are for the October 30, 2026 binary and November 14, 2026 multiple-choice fetches. See `manifold/snapshots.py` and `manifold_mc/snapshots.py` for how the snapshot files were built from the saved API responses.
 
 ## Post 2: Manifold and Polymarket are biased against "nothing ever happens" (lw_bias.md)
 

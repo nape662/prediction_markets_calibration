@@ -224,14 +224,21 @@ def rules(d, polymarket):
     return out
 
 
+def first_match(index, matches):
+    rule = pd.Series(None, index=index, dtype=object)
+    for name, hit in matches.items():
+        rule.loc[hit & rule.isna()] = name
+    return rule
+
+
 def sieve(d, polymarket, name, found=None):
-    d["rule"] = None
+    matches = found if found is not None else rules(d, polymarket)
+    d["rule"] = first_match(d.index, matches)
     events = f" in {d.event_id.nunique():,} events" if "event_id" in d else ""
     print(f"\n{name}: {len(d):,} markets{events} in {d.group.nunique():,} groups\n{'rule':14s}{'function':10s}{'markets':>9s}{'groups':>8s}")
-    for rule, hit in (found if found is not None else rules(d, polymarket)).items():
-        new = hit & d.rule.isna()
-        d.loc[new, "rule"] = rule
-        print(f"{rule:14s}{FUNCTION[rule]:10s}{new.sum():9,d}{d[new].group.nunique():8,d}")
+    for rule in matches:
+        selected = d[d.rule == rule]
+        print(f"{rule:14s}{FUNCTION[rule]:10s}{len(selected):9,d}{selected.group.nunique():8,d}")
     left = d.rule.isna()
     print(f"{'left for LLM':24s}{left.sum():9,d}{d[left].group.nunique():8,d}")
     d["function"] = d.rule.map(FUNCTION)
